@@ -249,31 +249,40 @@ export function CashierScreen({
       <Box
         component="header"
         sx={{
-          px: { xs: 2, md: 4 },
-          minHeight: 76,
+          px: { xs: 1.25, md: 4 },
+          minHeight: { xs: 68, md: 76 },
           bgcolor: palette.surface,
           borderBottom: `1px solid ${palette.line}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 2,
+          gap: { xs: 0.75, md: 2 },
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, md: 2 } }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.5, md: 2 }, minWidth: 0 }}>
           <IconButton
             aria-label="Volver a las cajas"
             onClick={() => router.replace("/pos")}
-            sx={{ color: palette.blue }}
+            sx={{ color: palette.blue, p: { xs: 1, md: 1.5 }, flexShrink: 0 }}
           >
             <FaArrowLeft size={16} />
           </IconButton>
           <Box>
             <Typography
-              sx={{ fontSize: 10, letterSpacing: ".12em", fontWeight: 900, color: palette.blue }}
+              sx={{
+                display: { xs: "none", sm: "block" },
+                fontSize: 10,
+                letterSpacing: ".12em",
+                fontWeight: 900,
+                color: palette.blue,
+              }}
             >
               ASSET HUB · PUNTO DE VENTA
             </Typography>
-            <Typography component="h1" sx={{ fontSize: { xs: 16, md: 20 }, fontWeight: 900 }}>
+            <Typography
+              component="h1"
+              sx={{ fontSize: { xs: 15, md: 20 }, lineHeight: 1.15, fontWeight: 900 }}
+            >
               {title}
             </Typography>
           </Box>
@@ -298,7 +307,22 @@ export function CashierScreen({
             </Typography>
             <Typography sx={{ fontSize: 10, color: palette.muted }}>Cajero</Typography>
           </Box>
-          <Box sx={{ width: { xs: 90, sm: 125 } }}>
+          <Box
+            sx={{
+              width: { xs: 42, sm: 125 },
+              flexShrink: 0,
+              "& .MuiButton-root": {
+                width: { xs: 42, sm: "100%" },
+                height: { xs: 42, sm: "auto" },
+                minWidth: 0,
+                justifyContent: "center",
+                px: { xs: 0, sm: 1.6 },
+                py: { xs: 0, sm: 1.1 },
+              },
+              "& .MuiButton-startIcon": { m: 0 },
+              "& .MuiButton-startIcon + *": { display: { xs: "none", sm: "block" } },
+            }}
+          >
             <LogoutButton />
           </Box>
         </Box>
@@ -309,25 +333,25 @@ export function CashierScreen({
         sx={{
           maxWidth: 1280,
           mx: "auto",
-          px: { xs: 1.5, sm: 2.5, lg: 3 },
-          pt: { xs: 2, md: 3.5 },
-          pb: { xs: 15, md: 5 },
+          px: { xs: 1.25, sm: 2.5, lg: 3 },
+          pt: { xs: 1.25, md: 3.5 },
+          pb: { xs: 12, md: 5 },
         }}
       >
         <Box
           sx={{
-            px: { xs: 2.5, md: 3 },
-            py: 2.7,
-            mb: 2,
+            display: { xs: "none", md: "flex" },
+            px: { xs: 1.8, md: 3 },
+            py: { xs: 1.6, md: 2.7 },
+            mb: { xs: 1.25, md: 2 },
             bgcolor: "white",
             border: `1px solid ${palette.line}`,
-            borderRadius: 2,
+            borderRadius: { xs: 1, md: 1 },
             boxShadow: "0 10px 28px rgba(24,49,89,.035)",
-            display: "flex",
             flexWrap: "wrap",
             justifyContent: "space-between",
             alignItems: "center",
-            gap: 2,
+            gap: { xs: 1, md: 2 },
           }}
         >
           <Box>
@@ -339,7 +363,7 @@ export function CashierScreen({
             <Typography
               component="h2"
               sx={{
-                fontSize: { xs: 27, md: 32 },
+                fontSize: { xs: 24, md: 32 },
                 fontWeight: 900,
                 letterSpacing: "-.045em",
                 mt: 0.35,
@@ -347,8 +371,8 @@ export function CashierScreen({
             >
               Tu carrito<span style={{ color: accent }}>.</span>
             </Typography>
-            <Typography sx={{ color: palette.muted, fontSize: 12, mt: 0.2 }}>
-              Agrega productos, revisa las cantidades y genera una factura.
+            <Typography sx={{ color: palette.muted, fontSize: 12, mt: 0.2, maxWidth: 390 }}>
+              Agrega productos para generar una factura.
             </Typography>
           </Box>
           <Chip
@@ -519,7 +543,7 @@ export function CashierScreen({
                             overflow: "hidden",
                             bgcolor: "white",
                             border: `1px solid ${inCart > 0 ? accentBorder : palette.line}`,
-                            borderRadius: 2,
+                            borderRadius: 1,
                             display: "flex",
                             flexDirection: "column",
                             boxShadow: "0 4px 16px rgba(24,49,89,.04)",
@@ -736,12 +760,12 @@ export function CashierScreen({
               minWidth: 0,
               bgcolor: "white",
               border: `1px solid ${palette.line}`,
-              borderRadius: 2,
+              borderRadius: 1,
               boxShadow: "0 10px 30px rgba(24,49,89,.06)",
               p: { xs: 2, sm: 2.3 },
               display: "flex",
               flexDirection: "column",
-              minHeight: 530,
+              minHeight: { xs: "auto", lg: 530 },
               height: { xs: "auto", lg: "min(720px, calc(100dvh - 110px))" },
               position: { lg: "sticky" },
               top: { lg: 16 },
@@ -771,7 +795,16 @@ export function CashierScreen({
               />
             </Box>
             <Divider sx={{ my: 2 }} />
-            <Box sx={{ flex: 1, minHeight: 140, overflowY: "auto", overflowX: "hidden", pr: 0.25 }}>
+            <Box
+              sx={{
+                flex: 1,
+                minHeight: { xs: cart.length ? 0 : 140, lg: 140 },
+                maxHeight: { xs: cart.length ? "38dvh" : "none", lg: "none" },
+                overflowY: { xs: cart.length ? "auto" : "visible", lg: "auto" },
+                overflowX: "hidden",
+                pr: 0.25,
+              }}
+            >
               {cart.length === 0 ? (
                 <Box
                   sx={{
@@ -1084,9 +1117,7 @@ export function CashierScreen({
           </Button>
           <Button
             disabled={isBusy}
-            onClick={() =>
-              summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
+            onClick={() => setCheckoutConfirmOpen(true)}
             variant="contained"
             sx={{
               bgcolor: palette.blue,
@@ -1096,7 +1127,7 @@ export function CashierScreen({
               borderRadius: 2,
             }}
           >
-            Ir a pagar
+            Cobrar
           </Button>
         </Box>
       )}

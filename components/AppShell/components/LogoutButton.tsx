@@ -22,6 +22,7 @@ export function LogoutButton({ onClick }: Readonly<LogoutButtonProps>) {
 
   return (
     <Button
+      aria-label="Cerrar sesión"
       fullWidth
       onClick={handleLogout}
       startIcon={<FaArrowRightFromBracket size={13} />}
