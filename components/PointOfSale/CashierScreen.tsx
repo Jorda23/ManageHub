@@ -1095,7 +1095,7 @@ export function CashierScreen({
             p: 1.2,
             bgcolor: "white",
             border: `1px solid ${palette.line}`,
-            borderRadius: 3,
+            borderRadius: 1,
             boxShadow: "0 12px 40px rgba(22,43,75,.18)",
           }}
         >
