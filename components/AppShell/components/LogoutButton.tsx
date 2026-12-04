@@ -25,28 +25,52 @@ export function LogoutButton({ onClick }: Readonly<LogoutButtonProps>) {
       aria-label="Cerrar sesión"
       fullWidth
       onClick={handleLogout}
-      startIcon={<FaArrowRightFromBracket size={13} />}
+      startIcon={
+        <Box
+          sx={{
+            width: 28,
+            height: 28,
+            display: "grid",
+            placeItems: "center",
+            borderRadius: "9px",
+            bgcolor: colors.dangerSoft,
+            color: colors.danger,
+            transition: "all .18s ease",
+          }}
+        >
+          <FaArrowRightFromBracket size={13} />
+        </Box>
+      }
       sx={{
         justifyContent: "flex-start",
-        px: 1.6,
-        py: 1.1,
-        borderRadius: "14px",
-        bgcolor: "transparent",
+        gap: 0.5,
+        px: 1,
+        py: 0.65,
+        borderRadius: "13px",
+        bgcolor: "#fff",
         color: colors.danger,
-        fontSize: 12.5,
+        fontSize: 12,
         fontWeight: 800,
         textTransform: "none",
         border: `1px solid ${colors.dangerBorder}`,
-        transition: "0.18s ease",
+        boxShadow: "0 2px 7px rgba(190, 54, 54, .05)",
+        transition: "all .18s ease",
         "&:hover": {
           bgcolor: colors.dangerSoft,
+          borderColor: colors.danger,
+          boxShadow: "0 5px 12px rgba(190, 54, 54, .12)",
+          "& .MuiButton-startIcon > div": {
+            bgcolor: colors.danger,
+            color: "#fff",
+          },
         },
       }}
     >
       <Typography
         sx={{
-          fontSize: 12.5,
+          fontSize: 12,
           fontWeight: 800,
+          letterSpacing: "-.01em",
         }}
       >
         Cerrar sesión

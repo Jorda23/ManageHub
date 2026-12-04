@@ -13,6 +13,28 @@ export type LoginResponse = {
 
 export type Currency = "USD" | "NIO";
 
+export type DailySalesTransaction = {
+  id?: string;
+  invoiceNumber?: string;
+  productName?: string;
+  customerName?: string;
+  quantity?: number;
+  total?: number;
+  amount?: number;
+  currency?: Currency;
+  paymentMethod?: string;
+  createdAt?: string;
+  [key: string]: unknown;
+};
+
+export type DailySalesReport = {
+  date?: string;
+  module?: string;
+  totalUsd: number;
+  totalNio: number;
+  transactions: DailySalesTransaction[];
+};
+
 export type CreateHardwareProductRequest = {
   name: string;
   detail: string;

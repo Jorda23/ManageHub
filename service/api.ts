@@ -47,6 +47,7 @@ import type {
   GrainSaleRow,
   HardwareSaleRow,
   ProfitReportData,
+  DailySalesReport,
 } from "../shared/types/api.types";
 
 export const login = async (request: LoginRequest): Promise<LoginResponse> => {
@@ -270,4 +271,13 @@ export const getHardwareSalesReport = async (
 
 export const getProfitReport = async (filters?: ReportFilters): Promise<ProfitReportData> => {
   return apiClient.get<ProfitReportData>("/api/reports/profit", { params: filters });
+};
+
+export const getDailySales = async (
+  module: "hardware" | "grains" | "property",
+  date?: string,
+): Promise<DailySalesReport> => {
+  return apiClient.get<DailySalesReport>("/api/reports/daily-sales", {
+    params: { module, ...(date ? { date } : {}) },
+  });
 };

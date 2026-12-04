@@ -6,12 +6,20 @@ import {
   Avatar,
   Box,
   Button,
+  Card,
   Chip,
   Divider,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  CircularProgress,
   IconButton,
   InputAdornment,
   MenuItem,
@@ -24,6 +32,7 @@ import {
   FaArrowLeft,
   FaBoxOpen,
   FaCreditCard,
+  FaChartLine,
   FaExclamationTriangle,
   FaMinus,
   FaPlus,
@@ -35,12 +44,14 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/Toast";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LogoutButton } from "@/components/AppShell/components/LogoutButton";
 import { paymentMethods } from "@/shared/data/grains.data";
 import { formatCurrency } from "@/shared";
 import type { Currency, RegisterInvoiceRequest } from "@/shared/types/api.types";
+import { getDailySales } from "@/service/api";
 import { convertCurrency, EXCHANGE_RATE_NIO_PER_USD, roundCurrency } from "@/shared/utils/currency";
 import { getImageKitUrl } from "@/utils/imagekit";
 import { buildCartInvoiceHtml, downloadPreInvoicePdf } from "@/utils/generateCartInvoice";
@@ -80,6 +91,10 @@ const palette = {
   greenSoft: "#e8f8f2",
 };
 
+function managuaToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Managua", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
 export function CashierScreen({
   module,
   products,
@@ -101,6 +116,13 @@ export function CashierScreen({
   const [checkoutConfirmOpen, setCheckoutConfirmOpen] = useState(false);
   const [isDownloadingPreview, setIsDownloadingPreview] = useState(false);
   const [previewCreatedAt, setPreviewCreatedAt] = useState("");
+  const [dailySalesOpen, setDailySalesOpen] = useState(false);
+  const [dailySalesDate, setDailySalesDate] = useState(managuaToday);
+  const dailySalesQuery = useQuery({
+    queryKey: ["daily-sales", module, dailySalesDate],
+    queryFn: () => getDailySales(module, dailySalesDate),
+    enabled: dailySalesOpen && Boolean(dailySalesDate),
+  });
   const isBusy = isSubmitting || isDownloadingPreview;
   const [cashierName] = useState(() => {
     if (typeof window === "undefined") return "Usuario";
@@ -375,18 +397,48 @@ export function CashierScreen({
               Agrega productos para generar una factura.
             </Typography>
           </Box>
-          <Chip
-            label="Venta abierta"
-            icon={<Box sx={{ width: 7, height: 7, bgcolor: "#10b981", borderRadius: "50%" }} />}
-            sx={{
-              bgcolor: palette.greenSoft,
-              border: "1px solid #abe7d3",
-              color: palette.green,
-              fontWeight: 800,
-              fontSize: 11,
-              "& .MuiChip-icon": { ml: 1.3 },
-            }}
-          />
+          <Box sx={{ display: "flex", flexDirection: { xs: "row", md: "column" }, alignItems: { xs: "center", md: "flex-end" }, gap: 1 }}>
+            <Button
+              size="small"
+              onClick={() => setDailySalesOpen(true)}
+              startIcon={<FaChartLine size={13} />}
+              sx={{
+                px: 1.5,
+                py: 0.9,
+                color: palette.blue,
+                bgcolor: palette.blueSoft,
+                border: "1px solid #d8e4fb",
+                borderRadius: "12px",
+                fontSize: 12,
+                fontWeight: 850,
+                textTransform: "none",
+                boxShadow: "0 3px 8px rgba(36,69,150,.06)",
+                transition: "all .18s ease",
+                "& .MuiButton-startIcon": { mr: 0.8 },
+                "&:hover": {
+                  color: "#fff",
+                  bgcolor: palette.blue,
+                  borderColor: palette.blue,
+                  boxShadow: "0 6px 14px rgba(36,69,150,.2)",
+                  transform: "translateY(-1px)",
+                },
+              }}
+            >
+              Ventas del día
+            </Button>
+            <Chip
+              label="Venta abierta"
+              icon={<Box sx={{ width: 7, height: 7, bgcolor: "#10b981", borderRadius: "50%" }} />}
+              sx={{
+                bgcolor: palette.greenSoft,
+                border: "1px solid #abe7d3",
+                color: palette.green,
+                fontWeight: 800,
+                fontSize: 11,
+                "& .MuiChip-icon": { ml: 1.3 },
+              }}
+            />
+          </Box>
         </Box>
 
         <Box
@@ -1131,6 +1183,95 @@ export function CashierScreen({
           </Button>
         </Box>
       )}
+      <Dialog
+        open={dailySalesOpen}
+        onClose={() => setDailySalesOpen(false)}
+        fullWidth
+        maxWidth="md"
+        slotProps={{ paper: { sx: { borderRadius: 1 } } }}
+      >
+        <DialogTitle sx={{ fontWeight: 900, color: palette.ink }}>
+          Ventas del día · {isHardware ? "Ferretería" : "Granos"}
+        </DialogTitle>
+        <DialogContent dividers>
+          <Box sx={{ mb: 2.5, maxWidth: 280 }}>
+            <Typography sx={{ mb: 0.7, color: palette.ink, fontSize: 12, fontWeight: 850 }}>
+              Día de ventas
+            </Typography>
+            <TextField
+              aria-label="Fecha de ventas"
+              type="date"
+              fullWidth
+              value={dailySalesDate}
+              onChange={(event) => setDailySalesDate(event.target.value)}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  minHeight: 48,
+                  borderRadius: "12px",
+                  bgcolor: "#f8faff",
+                  color: palette.ink,
+                  fontSize: 14,
+                  fontWeight: 700,
+                  transition: "all .18s ease",
+                  "& fieldset": { borderColor: "#d8e4fb" },
+                  "&:hover fieldset": { borderColor: "#9db5e7" },
+                  "&.Mui-focused": {
+                    bgcolor: "#fff",
+                    boxShadow: "0 0 0 3px rgba(36,69,150,.09)",
+                  },
+                  "&.Mui-focused fieldset": { borderColor: palette.blue, borderWidth: 1.5 },
+                },
+                "& input": { py: 1.25, fontVariantNumeric: "tabular-nums" },
+                "& input::-webkit-calendar-picker-indicator": {
+                  cursor: "pointer",
+                  opacity: 0.72,
+                  padding: "4px",
+                  borderRadius: "6px",
+                  "&:hover": { opacity: 1, bgcolor: palette.blueSoft },
+                },
+              }}
+            />
+            <Typography sx={{ mt: 0.65, color: palette.muted, fontSize: 11 }}>
+              Selecciona el día que deseas consultar.
+            </Typography>
+          </Box>
+          {dailySalesQuery.isLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}><CircularProgress size={28} /></Box>
+          ) : dailySalesQuery.isError ? (
+            <Alert severity="error">{dailySalesQuery.error.message || "No se pudieron cargar las ventas del día."}</Alert>
+          ) : dailySalesQuery.data ? (
+            <>
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5, mb: 2 }}>
+                <Card sx={{ p: 2, bgcolor: "#f8fafc", border: `1px solid ${palette.line}`, boxShadow: "none" }}>
+                  <Typography sx={{ color: palette.muted, fontSize: 12 }}>Total en córdobas</Typography>
+                  <Typography sx={{ fontSize: 23, fontWeight: 900 }}>{formatCurrency(dailySalesQuery.data.totalNio, "NIO")}</Typography>
+                </Card>
+                <Card sx={{ p: 2, bgcolor: "#f8fafc", border: `1px solid ${palette.line}`, boxShadow: "none" }}>
+                  <Typography sx={{ color: palette.muted, fontSize: 12 }}>Total en dólares</Typography>
+                  <Typography sx={{ fontSize: 23, fontWeight: 900 }}>{formatCurrency(dailySalesQuery.data.totalUsd, "USD")}</Typography>
+                </Card>
+              </Box>
+              {dailySalesQuery.data.transactions.length ? (
+                <TableContainer sx={{ border: `1px solid ${palette.line}`, borderRadius: 1.5 }}>
+                  <Table size="small">
+                    <TableHead><TableRow><TableCell>Transacción</TableCell><TableCell>Detalle</TableCell><TableCell>Método</TableCell><TableCell align="right">Monto</TableCell></TableRow></TableHead>
+                    <TableBody>{dailySalesQuery.data.transactions.map((transaction, index) => (
+                      <TableRow key={transaction.id ?? transaction.invoiceNumber ?? index}>
+                        <TableCell>{transaction.invoiceNumber ?? transaction.id ?? `Venta ${index + 1}`}<Typography component="div" sx={{ color: palette.muted, fontSize: 11 }}>{transaction.createdAt ? new Date(transaction.createdAt).toLocaleTimeString("es-NI", { hour: "2-digit", minute: "2-digit", timeZone: "America/Managua" }) : ""}</Typography></TableCell>
+                        <TableCell>{transaction.productName ?? transaction.customerName ?? "Venta"}{transaction.quantity ? ` · ${transaction.quantity} unidades` : ""}</TableCell>
+                        <TableCell>{transaction.paymentMethod ?? "—"}</TableCell>
+                        <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>{formatCurrency(Number(transaction.total ?? transaction.amount ?? 0), transaction.currency === "USD" ? "USD" : "NIO")}</TableCell>
+                      </TableRow>
+                    ))}</TableBody>
+                  </Table>
+                </TableContainer>
+              ) : <Alert severity="info">No hay ventas registradas para este día.</Alert>}
+              <Typography sx={{ mt: 1.5, fontSize: 12, color: palette.muted }}>Conversión: 36.60 córdobas por dólar.</Typography>
+            </>
+          ) : null}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}><Button onClick={() => setDailySalesOpen(false)} sx={{ textTransform: "none" }}>Cerrar</Button></DialogActions>
+      </Dialog>
       <Dialog
         open={previewOpen}
         onClose={() => {
