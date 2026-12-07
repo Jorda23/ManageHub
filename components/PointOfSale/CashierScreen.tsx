@@ -362,7 +362,7 @@ export function CashierScreen({
       >
         <Box
           sx={{
-            display: { xs: "none", md: "flex" },
+            display: "flex",
             px: { xs: 1.8, md: 3 },
             py: { xs: 1.6, md: 2.7 },
             mb: { xs: 1.25, md: 2 },
